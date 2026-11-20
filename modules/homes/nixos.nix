@@ -10,6 +10,7 @@
       github
       direnv
       zellij
+      herdr
       neovim
       btop
       den.batteries.host-aspects
