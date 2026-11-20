@@ -56,7 +56,12 @@
               keybindings = config.lib.file.mkOutOfStoreSymlink "${assetsPath}/vscode-keybindings.json";
               # nix4vscode overlay is applied both on midgard's custom pkgs and
               # system-wide for NixOS hosts, see common.nix.
-              forVscode = pkgs.nix4vscode.forVscode;
+              # nix4vscode reads a patch component; nixpkgs may ship "1.146".
+              vscodeVersionParts = lib.splitVersion pkgs.vscode.version;
+              vscodeVersion = lib.concatStringsSep "." (
+                vscodeVersionParts ++ lib.genList (_: "0") (3 - builtins.length vscodeVersionParts)
+              );
+              forVscode = pkgs.nix4vscode.forVscodeVersion vscodeVersion;
             in
             {
               default = {
