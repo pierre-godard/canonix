@@ -1,5 +1,4 @@
-# Herdr desktop app for coding agents, nixGL-wrapped where the nixgl overlay is
-# present (midgard only — NixOS hosts get OpenGL/Vulkan natively)
+# Herdr desktop app for coding agents, nixGL-wrapped on midgard (see _lib/nixgl-wrap.nix)
 { ... }:
 {
   den.aspects.herdr.homeManager =
