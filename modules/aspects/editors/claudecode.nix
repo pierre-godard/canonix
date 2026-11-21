@@ -160,7 +160,8 @@
                   hooks = [
                     {
                       type = "command";
-                      command = "${pkgs.pipewire}/bin/pw-play /usr/share/sounds/freedesktop/stereo/message-new-instant.oga &";
+                      # Inside herdr-core, herdr plays its own sound only when the agent is not in view
+                      command = ''[ -n "''${HC_TERMINAL_ID:-}" ] || ${pkgs.pipewire}/bin/pw-play /usr/share/sounds/freedesktop/stereo/message-new-instant.oga &'';
                     }
                   ];
                 }
