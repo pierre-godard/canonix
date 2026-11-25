@@ -34,6 +34,24 @@
               }
             ];
           };
+        # Keeps the session id on the herdr terminal so a restored shell can resume it (see herdr.nix)
+        herdrSessionScript = pkgs.writeShellScript "claude-herdr-session" ''
+          [ -n "''${HC_TERMINAL_ID:-}" ] && command -v hc >/dev/null || exit 0
+          input=$(cat)
+          case "$1" in
+            record)
+              session_id=$(${pkgs.jq}/bin/jq -r '.session_id // empty' <<<"$input")
+              [ -n "$session_id" ] && timeout 5 hc label "$HC_TERMINAL_ID" "claude.session=$session_id"
+              ;;
+            clear)
+              # Only a deliberate exit clears it: a reboot or crash must keep the session resumable
+              case "$(${pkgs.jq}/bin/jq -r '.reason // empty' <<<"$input")" in
+                prompt_input_exit | logout) timeout 5 hc label "$HC_TERMINAL_ID" claude.session= ;;
+              esac
+              ;;
+          esac >/dev/null 2>&1
+          exit 0
+        '';
         statuslineScript = pkgs.writeShellScript "claude-statusline" ''
           #!/bin/bash
           input=$(cat)
@@ -150,6 +168,32 @@
                     {
                       type = "command";
                       command = ''echo '{"systemMessage":"Session ending. Run /retro for a retrospective."}'  '';
+                    }
+                    {
+                      type = "command";
+                      command = "${herdrSessionScript} record";
+                    }
+                  ];
+                }
+              ];
+              SessionStart = [
+                {
+                  matcher = "";
+                  hooks = [
+                    {
+                      type = "command";
+                      command = "${herdrSessionScript} record";
+                    }
+                  ];
+                }
+              ];
+              SessionEnd = [
+                {
+                  matcher = "";
+                  hooks = [
+                    {
+                      type = "command";
+                      command = "${herdrSessionScript} clear";
                     }
                   ];
                 }
